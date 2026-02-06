@@ -237,6 +237,32 @@ export const superAdminApi = {
     create: (data: any) => apiFetch<any>('/api/superadmin/tools', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: string, data: any) => apiFetch<any>(`/api/superadmin/tools/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id: string) => apiFetch<any>(`/api/superadmin/tools/${id}`, { method: 'DELETE' }),
+    
+    // Bulk Operations
+    getCSVTemplate: () => apiFetch<any>('/api/superadmin/tools/csv-template'),
+    bulkUpload: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+      const headers: HeadersInit = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`${API_BASE_URL}/api/superadmin/tools/bulk-upload`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+      }
+      
+      return await response.json();
+    },
   },
   
   // Blogs Management
